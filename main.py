@@ -55,9 +55,13 @@ def write_line(line, out_dir):
     """Write line to entry.txt in out_dir, then read it back."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "entry.txt"
-    path.write_text(line, encoding="utf-8", newline="\n")
-    if path.read_text(encoding="utf-8") != line:
+    data = line.encode("utf-8")
+    path.write_bytes(data)
+    if path.read_bytes() != data:
         raise ValueError("read-back mismatch: entry.txt differs from the line")
+    if path.stat().st_size != len(data):
+        raise ValueError("size mismatch: entry.txt is %d bytes, expected %d"
+                         % (path.stat().st_size, len(data)))
     return path
 
 
